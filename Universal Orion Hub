@@ -1,0 +1,53 @@
+--// Universal Orion Hub (Fresh Start)
+local OrionLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Orion/main/source"))()
+
+-- Create main window
+local Window = OrionLib:MakeWindow({
+	Name = "Universal Orion Hub",
+	HidePremium = false,
+	SaveConfig = true,
+	ConfigFolder = "UniversalOrion"
+})
+
+--==============================
+--// Tabs
+--==============================
+
+-- Main Tab
+local MainTab = Window:MakeTab({
+	Name = "Main",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+MainTab:AddSection({Name = "Main Section"})
+
+-- Movement Tab
+local MovementTab = Window:MakeTab({
+	Name = "Movement",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+MovementTab:AddSection({Name = "Movement Section"})
+
+-- Visuals Tab
+local VisualsTab = Window:MakeTab({
+	Name = "Visuals",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+VisualsTab:AddSection({Name = "Visuals Section"})
+
+-- Misc Tab
+local MiscTab = Window:MakeTab({
+	Name = "Misc",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+MiscTab:AddSection({Name = "Misc Section"})
+
+--==============================
+--// Orion windows are draggable by default
+--==============================
+
+-- Initialize Orion UI
+OrionLib:Init()
