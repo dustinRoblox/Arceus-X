@@ -1,53 +1,254 @@
---// Universal Orion Hub (Fresh Start)
-local OrionLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Orion/main/source"))()
+--// Universal Orion Hub - Fixed & Enhanced
+local success, OrionLib = pcall(function()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Orion/main/source"))()
+end)
 
--- Create main window
+if not success then
+    warn("Failed to load Orion Library")
+    return
+end
+
+--// Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+--// Variables
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+--// Settings
+local Settings = {
+    WalkSpeed = 16,
+    JumpPower = 50,
+    FOV = 70,
+    FullBright = false,
+    NoClip = false,
+    InfiniteJump = false
+}
+
+--// Create main window
 local Window = OrionLib:MakeWindow({
-	Name = "Universal Orion Hub",
-	HidePremium = false,
-	SaveConfig = true,
-	ConfigFolder = "UniversalOrion"
+    Name = "Universal Orion Hub",
+    HidePremium = false,
+    SaveConfig = true,
+    ConfigFolder = "UniversalOrion",
+    IntroEnabled = false
 })
 
 --==============================
---// Tabs
+--// Main Tab
 --==============================
-
--- Main Tab
 local MainTab = Window:MakeTab({
-	Name = "Main",
-	Icon = "rbxassetid://4483345998",
-	PremiumOnly = false
+    Name = "Main",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
 })
-MainTab:AddSection({Name = "Main Section"})
 
--- Movement Tab
+MainTab:AddSection({Name = "Player Info"})
+
+MainTab:AddLabel("Username: " .. LocalPlayer.Name)
+MainTab:AddLabel("Display Name: " .. LocalPlayer.DisplayName)
+
+MainTab:AddSection({Name = "Quick Actions"})
+
+MainTab:AddButton({
+    Name = "Respawn Character",
+    Callback = function()
+        LocalPlayer.Character:BreakJoints()
+    end
+})
+
+MainTab:AddButton({
+    Name = "Reset Settings",
+    Callback = function()
+        Settings.WalkSpeed = 16
+        Settings.JumpPower = 50
+        Humanoid.WalkSpeed = 16
+        Humanoid.JumpPower = 50
+        OrionLib:MakeNotification({
+            Name = "Settings Reset",
+            Content = "All settings have been reset to default",
+            Time = 3
+        })
+    end
+})
+
+--==============================
+--// Movement Tab
+--==============================
 local MovementTab = Window:MakeTab({
-	Name = "Movement",
-	Icon = "rbxassetid://4483345998",
-	PremiumOnly = false
+    Name = "Movement",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
 })
-MovementTab:AddSection({Name = "Movement Section"})
 
--- Visuals Tab
+MovementTab:AddSection({Name = "Speed Controls"})
+
+MovementTab:AddSlider({
+    Name = "Walk Speed",
+    Min = 16,
+    Max = 200,
+    Default = 16,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 1,
+    ValueName = "Speed",
+    Callback = function(Value)
+        Settings.WalkSpeed = Value
+        if Character and Character:FindFirstChild("Humanoid") then
+            Character.Humanoid.WalkSpeed = Value
+        end
+    end
+})
+
+MovementTab:AddSlider({
+    Name = "Jump Power",
+    Min = 50,
+    Max = 300,
+    Default = 50,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 1,
+    ValueName = "Power",
+    Callback = function(Value)
+        Settings.JumpPower = Value
+        if Character and Character:FindFirstChild("Humanoid") then
+            Character.Humanoid.JumpPower = Value
+        end
+    end
+})
+
+MovementTab:AddSection({Name = "Advanced Movement"})
+
+MovementTab:AddToggle({
+    Name = "Infinite Jump",
+    Default = false,
+    Callback = function(Value)
+        Settings.InfiniteJump = Value
+    end
+})
+
+MovementTab:AddToggle({
+    Name = "No Clip",
+    Default = false,
+    Callback = function(Value)
+        Settings.NoClip = Value
+    end
+})
+
+--==============================
+--// Visuals Tab
+--==============================
 local VisualsTab = Window:MakeTab({
-	Name = "Visuals",
-	Icon = "rbxassetid://4483345998",
-	PremiumOnly = false
+    Name = "Visuals",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
 })
-VisualsTab:AddSection({Name = "Visuals Section"})
 
--- Misc Tab
+VisualsTab:AddSection({Name = "Camera Settings"})
+
+VisualsTab:AddSlider({
+    Name = "Field of View",
+    Min = 70,
+    Max = 120,
+    Default = 70,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 1,
+    ValueName = "FOV",
+    Callback = function(Value)
+        Settings.FOV = Value
+        workspace.CurrentCamera.FieldOfView = Value
+    end
+})
+
+VisualsTab:AddSection({Name = "Lighting"})
+
+VisualsTab:AddToggle({
+    Name = "Full Bright",
+    Default = false,
+    Callback = function(Value)
+        Settings.FullBright = Value
+        if Value then
+            Lighting.Brightness = 2
+            Lighting.ClockTime = 14
+            Lighting.FogEnd = 100000
+            Lighting.GlobalShadows = false
+            Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+        else
+            Lighting.Brightness = 1
+            Lighting.ClockTime = 12
+            Lighting.FogEnd = 100000
+            Lighting.GlobalShadows = true
+            Lighting.OutdoorAmbient = Color3.fromRGB(70, 70, 70)
+        end
+    end
+})
+
+--==============================
+--// Misc Tab
+--==============================
 local MiscTab = Window:MakeTab({
-	Name = "Misc",
-	Icon = "rbxassetid://4483345998",
-	PremiumOnly = false
+    Name = "Misc",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
 })
-MiscTab:AddSection({Name = "Misc Section"})
+
+MiscTab:AddSection({Name = "UI Controls"})
+
+MiscTab:AddButton({
+    Name = "Destroy GUI",
+    Callback = function()
+        OrionLib:Destroy()
+    end
+})
+
+MiscTab:AddSection({Name = "Game Info"})
+MiscTab:AddLabel("Place ID: " .. game.PlaceId)
+MiscTab:AddLabel("Job ID: " .. game.JobId:sub(1, 8) .. "...")
 
 --==============================
---// Orion windows are draggable by default
+--// Functions & Connections
 --==============================
 
--- Initialize Orion UI
+-- Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if Settings.InfiniteJump and Character and Character:FindFirstChild("Humanoid") then
+        Character.Humanoid:ChangeState("Jumping")
+    end
+end)
+
+-- No Clip
+RunService.Stepped:Connect(function()
+    if Settings.NoClip and Character then
+        for _, part in pairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Character respawn handler
+LocalPlayer.CharacterAdded:Connect(function(newChar)
+    Character = newChar
+    Humanoid = newChar:WaitForChild("Humanoid")
+    RootPart = newChar:WaitForChild("HumanoidRootPart")
+    
+    -- Reapply settings
+    wait(0.1)
+    Humanoid.WalkSpeed = Settings.WalkSpeed
+    Humanoid.JumpPower = Settings.JumpPower
+end)
+
+--==============================
+--// Initialize
+--==============================
 OrionLib:Init()
+
+OrionLib:MakeNotification({
+    Name = "Hub Loaded",
+    Content = "Universal Orion Hub loaded successfully!",
+    Time = 5
+})
