@@ -1,4 +1,4 @@
---// Universal Orion Hub - FIXED
+--// Universal Orion Hub - Working Version
 
 -- Load Orion
 local OrionLib
@@ -27,7 +27,7 @@ local Humanoid = Character:WaitForChild("Humanoid")
 --// Camera
 local Camera = workspace.CurrentCamera
 
---// Lighting backup
+--// Lighting Backup
 local OriginalLighting = {
     Brightness = Lighting.Brightness,
     ClockTime = Lighting.ClockTime,
@@ -54,12 +54,10 @@ local Window = OrionLib:MakeWindow({
     IntroEnabled = false
 })
 
---==============================
--- Main Tab
---==============================
+--===== Main Tab =====
 local MainTab = Window:MakeTab({ Name = "Main", PremiumOnly = false })
-
 MainTab:AddLabel("User: " .. LocalPlayer.Name)
+
 MainTab:AddButton({
     Name = "Respawn",
     Callback = function()
@@ -69,13 +67,11 @@ MainTab:AddButton({
     end
 })
 
---==============================
--- Movement Tab
---==============================
+--===== Movement Tab =====
 local MoveTab = Window:MakeTab({ Name = "Movement", PremiumOnly = false })
 
 MoveTab:AddSlider({
-    Name = "WalkSpeed",
+    Name = "Walk Speed",
     Min = 16, Max = 200, Default = 16,
     Callback = function(v)
         Settings.WalkSpeed = v
@@ -84,7 +80,7 @@ MoveTab:AddSlider({
 })
 
 MoveTab:AddSlider({
-    Name = "JumpPower",
+    Name = "Jump Power",
     Min = 50, Max = 300, Default = 50,
     Callback = function(v)
         Settings.JumpPower = v
@@ -100,19 +96,17 @@ MoveTab:AddToggle({
 })
 
 MoveTab:AddToggle({
-    Name = "NoClip",
+    Name = "No Clip",
     Callback = function(v)
         Settings.NoClip = v
     end
 })
 
---==============================
--- Visuals Tab
---==============================
+--===== Visuals Tab =====
 local VisualTab = Window:MakeTab({ Name = "Visuals", PremiumOnly = false })
 
 VisualTab:AddSlider({
-    Name = "FOV",
+    Name = "Field of View",
     Min = 70, Max = 120, Default = 70,
     Callback = function(v)
         Settings.FOV = v
@@ -138,11 +132,8 @@ VisualTab:AddToggle({
     end
 })
 
---==============================
--- Misc Tab
---==============================
+--===== Misc Tab =====
 local MiscTab = Window:MakeTab({ Name = "Misc", PremiumOnly = false })
-
 MiscTab:AddButton({
     Name = "Destroy UI",
     Callback = function()
@@ -150,9 +141,7 @@ MiscTab:AddButton({
     end
 })
 
---==============================
--- Logic
---==============================
+--===== Logic =====
 
 -- Infinite Jump
 UserInputService.JumpRequest:Connect(function()
@@ -163,15 +152,16 @@ end)
 
 -- NoClip
 RunService.Stepped:Connect(function()
-    if not Character then return end
-    for _, v in ipairs(Character:GetDescendants()) do
-        if v:IsA("BasePart") then
-            v.CanCollide = not Settings.NoClip
+    if Character then
+        for _, v in ipairs(Character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = not Settings.NoClip
+            end
         end
     end
 end)
 
--- Character Respawn
+-- Reapply Settings on Respawn
 LocalPlayer.CharacterAdded:Connect(function(char)
     Character = char
     Humanoid = char:WaitForChild("Humanoid")
@@ -183,6 +173,6 @@ end)
 -- Notification
 OrionLib:MakeNotification({
     Name = "Loaded",
-    Content = "Universal Orion Hub loaded successfully",
-    Time = 4
+    Content = "Universal Orion Hub loaded successfully!",
+    Time = 5
 })
